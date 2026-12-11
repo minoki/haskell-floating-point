@@ -62,13 +62,18 @@ isInfiniteWorkaround f x = not (isNaN x) ==> f x
 isInfiniteIsKnownToBeBuggy = True
 #endif
 
--- https://github.com/ekmett/half/issues/41
 fromRationalIsBuggy :: Spec -> Spec
+decodeFloatIsBuggy :: Spec -> Spec
+#if MIN_VERSION_half(0,3,4)
+fromRationalIsBuggy = id
+decodeFloatIsBuggy = id
+#else
+-- https://github.com/ekmett/half/issues/41
 fromRationalIsBuggy = mapSpecItem_ (allowFailure "Half's fromRational may be incorrect")
 
 -- https://github.com/ekmett/half/issues/43
-decodeFloatIsBuggy :: Spec -> Spec
 decodeFloatIsBuggy = mapSpecItem_ (allowFailure "Half's decodeFloat may be incorrect")
+#endif
 
 spec :: Spec
 spec = do
